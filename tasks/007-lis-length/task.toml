@@ -1,0 +1,7 @@
+title = "Longest strictly increasing subsequence"
+language = "cpp"
+difficulty = "medium"
+
+[starter_cases.example]
+in = "6\n10 9 2 5 3 7\n"
+out = "3\n"

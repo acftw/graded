@@ -1,0 +1,4 @@
+title = "Parse a duration string"
+language = "python"
+difficulty = "medium"
+entry = "parse_duration"

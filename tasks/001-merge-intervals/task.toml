@@ -1,0 +1,4 @@
+title = "Merge overlapping intervals"
+language = "python"
+difficulty = "easy"
+entry = "merge_intervals"

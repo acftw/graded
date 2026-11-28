@@ -1,0 +1,7 @@
+title = "Reverse the words in a line"
+language = "cpp"
+difficulty = "easy"
+
+[starter_cases.prompt_example]
+in = "  the sky   is blue \n"
+out = "blue is sky the\n"

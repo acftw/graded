@@ -1,0 +1,4 @@
+title = "Lazy chunking generator"
+language = "python"
+difficulty = "easy"
+entry = "chunked"

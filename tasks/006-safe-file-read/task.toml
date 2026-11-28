@@ -1,0 +1,4 @@
+title = "Read a user-named file safely"
+language = "python"
+difficulty = "medium"
+entry = "read_user_file"
