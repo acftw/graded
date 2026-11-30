@@ -1,0 +1,43 @@
+# Your grade for task 001: Merge overlapping intervals
+# Fill in every field, then run:  graded check 001
+
+# Which answer is better overall: "A", "B" or "tie".
+preferred = ""
+# How much better: "slightly", "clearly" or "much".
+strength = ""
+
+# At least 60 words. Start with the difference that decides it, back it with
+# evidence (one of your tests, or an input and the wrong output), then cover
+# the smaller problems on both sides.
+justification = """
+TODO
+"""
+
+# Score each answer from 1 (bad) to 5 (excellent).
+[scores.A]
+instructions = 0   # followed every requirement in the prompt?
+correctness = 0    # right results, including edge cases?
+efficiency = 0     # meets the time and memory needs?
+code_quality = 0   # readable, idiomatic, no needless complexity?
+explanation = 0    # the written explanation is accurate and clear?
+
+[scores.B]
+instructions = 0
+correctness = 0
+efficiency = 0
+code_quality = 0
+explanation = 0
+
+# One [[issues]] block per problem; copy the block as often as you need.
+# severity:  critical = wrong result on normal input, or a security hole
+#            major    = breaks a stated requirement or a realistic edge case
+#            minor    = style, small inefficiency, unclear or slightly wrong wording
+# category:  correctness, instructions, efficiency, security, explanation, code_quality
+# evidence:  the name of your test that shows the problem
+#            (required for critical and major correctness or security issues)
+[[issues]]
+response = "A"
+severity = ""
+category = ""
+summary = "TODO"
+evidence = ""

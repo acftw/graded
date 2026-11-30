@@ -1,0 +1,71 @@
+# Your grade for task 005: Lazy chunking generator
+# Fill in every field, then run:  graded check 005
+
+# Which answer is better overall: "A", "B" or "tie".
+preferred = "B"
+# How much better: "slightly", "clearly" or "much".
+strength = "much"
+
+# At least 60 words. Start with the difference that decides it, back it with
+# evidence (one of your tests, or an input and the wrong output), then cover
+# the smaller problems on both sides.
+justification = """
+B is much better because A is not lazy, which is the prompt's main requirement.
+A starts with items = list(iterable), so the first next() reads the entire input
+before yielding anything. On an infinite iterator, which the prompt names, it
+never yields: A's exact code run on itertools.count() kept allocating memory
+until the operating system killed the process, and on a guarded endless input it
+pulls more than 10,000 items without producing a chunk (test_infinite_iterator).
+On a 2-million-item generator it peaks at 77 MB just to return a first chunk of 3
+items, and it pulls all 100 items of a 100-item source for one chunk of 3
+(test_first_chunk_pulls_only_n_items). A's explanation says "nothing happens
+until you start iterating" and that "it works fine with large inputs". The first
+part is true but beside the point; the claim that this makes it lazy and fine
+for large inputs is false, because the first step copies everything.
+
+B draws from one shared iterator with islice(iterator, n), so it pulls exactly n
+items per chunk, leaves the rest in the source, and works on endless input. It
+passes all 20 tests and stays near 0 MB on the same 2-million-item input. Its
+explanation is accurate point by point and its example output is correct. Both
+answers raise ValueError for n < 1 only when iteration starts, which is inherent
+to a generator function, so I don't count it against either.
+
+B has no real problems while A fails the central requirement and makes a false
+claim about it, so B is much better.
+"""
+
+# Score each answer from 1 (bad) to 5 (excellent).
+[scores.A]
+instructions = 1   # followed every requirement in the prompt?
+correctness = 2    # right results, including edge cases?
+efficiency = 1     # meets the time and memory needs?
+code_quality = 4   # readable, idiomatic, no needless complexity?
+explanation = 2    # the written explanation is accurate and clear?
+
+[scores.B]
+instructions = 5
+correctness = 5
+efficiency = 5
+code_quality = 5
+explanation = 5
+
+# One [[issues]] block per problem; copy the block as often as you need.
+# severity:  critical = wrong result on normal input, or a security hole
+#            major    = breaks a stated requirement or a realistic edge case
+#            minor    = style, small inefficiency, unclear or slightly wrong wording
+# category:  correctness, instructions, efficiency, security, explanation, code_quality
+# evidence:  the name of your test that shows the problem
+#            (required for critical and major correctness or security issues)
+[[issues]]
+response = "A"
+severity = "critical"
+category = "correctness"
+summary = '''Not lazy: items = list(iterable) reads the whole input before the first chunk. On an infinite iterator it never yields and grows memory until killed; on 2 million items it peaks at 77 MB for a first chunk of 3.'''
+evidence = "test_infinite_iterator"
+
+[[issues]]
+response = "A"
+severity = "major"
+category = "explanation"
+summary = '''False laziness claim: being a generator means "nothing happens until you start iterating" and "it works fine with large inputs". The first next() copies the entire input into a list, so it fails on infinite input and holds everything in memory.'''
+evidence = ""

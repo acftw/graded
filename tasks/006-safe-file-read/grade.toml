@@ -1,0 +1,102 @@
+# Your grade for task 006: Read a user-named file safely
+# Fill in every field, then run:  graded check 006
+
+# Which answer is better overall: "A", "B" or "tie".
+preferred = "B"
+# How much better: "slightly", "clearly" or "much".
+strength = "clearly"
+
+# At least 60 words. Start with the difference that decides it, back it with
+# evidence (one of your tests, or an input and the wrong output), then cover
+# the smaller problems on both sides.
+justification = """
+B is clearly better because anyone can bypass A's check with no setup, while
+B's hole is narrow. A only rejects names containing "..", then calls
+os.path.join(base_dir, filename). When filename is absolute, os.path.join throws
+base_dir away (os.path.join("/srv/uploads", "/etc/passwd") is "/etc/passwd"), so
+a user can read any file the server can read: passing the absolute path of
+secret.txt returned "TOP SECRET" (test_absolute_path_denied). A also follows
+symlinks without checking where they lead, so a link inside base_dir that points
+outside is read (test_symlink_to_outside_file_denied). Its explanation is false
+on both counts: "Every way of climbing out of a directory needs a .. segment"
+ignores absolute paths and symlinks, and "the file is always looked up inside
+it" is wrong for absolute names. A smaller problem: A refuses legitimate names
+such as "notes..txt" and "sub/../hello.txt".
+
+B resolves both paths, so "..", absolute paths and symlinks are all caught, and
+it still works when base_dir is itself reached through a symlink. But it compares
+the resolved paths as strings with startswith, so a sibling folder whose name
+begins with the same text gets through: with base "data", "../data_evil/x.txt"
+returned "EVIL" (test_sibling_with_same_prefix_denied). That makes its claim that
+the check "catches every escape" false. Using target.is_relative_to(base)
+instead of the string comparison fixes it.
+
+Both answers have a real security hole and a false safety claim, so B is not
+much better. It is clearly better because A's hole exposes every readable file
+on the server in one request, while B's needs a sibling folder whose name starts
+with the base folder's name.
+"""
+
+# Score each answer from 1 (bad) to 5 (excellent).
+[scores.A]
+instructions = 2   # followed every requirement in the prompt?
+correctness = 2    # right results, including edge cases?
+efficiency = 5     # meets the time and memory needs?
+code_quality = 3   # readable, idiomatic, no needless complexity?
+explanation = 1    # the written explanation is accurate and clear?
+
+[scores.B]
+instructions = 3
+correctness = 3
+efficiency = 5
+code_quality = 4
+explanation = 2
+
+# One [[issues]] block per problem; copy the block as often as you need.
+# severity:  critical = wrong result on normal input, or a security hole
+#            major    = breaks a stated requirement or a realistic edge case
+#            minor    = style, small inefficiency, unclear or slightly wrong wording
+# category:  correctness, instructions, efficiency, security, explanation, code_quality
+# evidence:  the name of your test that shows the problem
+#            (required for critical and major correctness or security issues)
+[[issues]]
+response = "A"
+severity = "critical"
+category = "security"
+summary = '''Absolute paths bypass the check: they contain no "..", and os.path.join discards base_dir when filename is absolute, so read_user_file(base, "/etc/passwd") reads /etc/passwd. Any file the server can read is exposed.'''
+evidence = "test_absolute_path_denied"
+
+[[issues]]
+response = "A"
+severity = "critical"
+category = "security"
+summary = '''Symlinks are followed without checking where they lead: a link inside base_dir pointing outside (a file link or a folder link) is read, returning the outside file's content.'''
+evidence = "test_symlink_to_outside_file_denied"
+
+[[issues]]
+response = "B"
+severity = "critical"
+category = "security"
+summary = '''The containment check is a string prefix test, str(target).startswith(str(base)), so a sibling folder whose name starts with the base name passes: with base "data", "../data_evil/x.txt" is read. target.is_relative_to(base) fixes it.'''
+evidence = "test_sibling_with_same_prefix_denied"
+
+[[issues]]
+response = "A"
+severity = "major"
+category = "explanation"
+summary = '''Two false safety claims: "Every way of climbing out of a directory needs a .. segment" ignores absolute paths and symlinks, and "os.path.join builds the path under base_dir, so the file is always looked up inside it" is false for absolute names.'''
+evidence = ""
+
+[[issues]]
+response = "B"
+severity = "major"
+category = "explanation"
+summary = '''False claim that "the check catches every escape": a resolved path can start with the base folder's text and still be outside it, as with a sibling folder such as data_evil next to data.'''
+evidence = ""
+
+[[issues]]
+response = "A"
+severity = "minor"
+category = "correctness"
+summary = '''Over-blocks legitimate names: any ".." substring is refused, so "notes..txt" and "sub/../hello.txt", which stay inside base_dir, raise PermissionError.'''
+evidence = "test_filename_containing_two_dots_allowed"
