@@ -21,7 +21,14 @@ import textwrap
 from graded import bench_cli, grading, runner
 from graded.tasks import all_tasks, find_task, repo_root
 
-MARK = {"pass": "pass", "fail": "FAIL", "error": "ERROR", "timeout": "TIMEOUT", "compile-error": "NO BUILD"}
+MARK = {
+    "pass": "pass",
+    "fail": "FAIL",
+    "error": "ERROR",
+    "timeout": "TIMEOUT",
+    "memory": "MEMORY",
+    "compile-error": "NO BUILD",
+}
 
 GRADE_TEMPLATE = '''\
 # Your grade for task {number}: {title}

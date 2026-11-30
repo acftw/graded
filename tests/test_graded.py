@@ -61,8 +61,11 @@ def test_empty():
 def project(tmp_path, monkeypatch):
     """A throwaway copy of the project, so tests can write grades and results."""
     dest = tmp_path / "graded"
-    for name in ("tasks", "key"):
-        shutil.copytree(ROOT / name, dest / name)
+    # Leave out the user's own work (tests, cases, grades), so these tests behave the
+    # same however far the user has got with the tasks.
+    work = shutil.ignore_patterns("my_tests.py", "grade.toml", "ideal.md", "cases")
+    shutil.copytree(ROOT / "tasks", dest / "tasks", ignore=work)
+    shutil.copytree(ROOT / "key", dest / "key")
     (dest / "results").mkdir()
     monkeypatch.setenv("GRADED_ROOT", str(dest))
     return dest
@@ -114,6 +117,48 @@ def test_hanging_test_times_out_without_blocking_others(tmp_path, monkeypatch):
     assert results["test_fine"].status == "pass"
     assert results["test_wrong"].status == "fail" and results["test_wrong"].detail == "not two"
     assert results["test_crash"].status == "error" and "AttributeError" in results["test_crash"].detail
+
+
+def test_memory_hog_is_stopped_without_blocking_others(tmp_path, monkeypatch):
+    monkeypatch.setattr(runner, "MEMORY_MB", 200)
+    monkeypatch.setattr(runner, "TIMEOUT", 4)
+    tests = tmp_path / "t.py"
+    tests.write_text(
+        "import solution\n\ndef test_hog():\n    solution.hog()\n\n"
+        "def test_fine():\n    assert solution.one() == 1\n"
+    )
+    # Writes 20 MB at a time (so the pages are really used), up to 1.2 GB, then
+    # waits. If the memory limit didn't work this would end as a timeout, not
+    # fill the machine.
+    code = (
+        "import time\n\ndef hog():\n    chunks = []\n    for _ in range(60):\n"
+        "        chunks.append(b'x' * (20 << 20))\n    time.sleep(30)\n\n"
+        "def one():\n    return 1\n"
+    )
+    results = {r.name: r for r in runner.run_python(code, tests)}
+    assert results["test_hog"].status == "memory"
+    assert "200 MB" in results["test_hog"].detail
+    assert results["test_fine"].status == "pass"
+
+
+def test_large_stdin_reaches_the_program_in_full():
+    # Far past the 64 KB pipe buffer, like the 200,000-number C++ cases.
+    data = "7 " * 500_000
+    cmd = [sys.executable, "-c", "import sys; print(len(sys.stdin.read()))"]
+    status, code, out, _ = runner._run_limited(cmd, stdin=data)
+    assert (status, code, out.strip()) == ("ok", 0, str(len(data)))
+
+
+def test_long_failure_output_is_shortened(tmp_path):
+    cases = tmp_path / "cases"
+    cases.mkdir()
+    (cases / "long.in").write_text("\n")
+    (cases / "long.out").write_text("short\n")
+    code = "#include <iostream>\n#include <string>\nint main(){std::cout<<std::string(100000,'x')<<'\\n';}"
+    (result,) = runner.run_cpp(code, cases)
+    assert result.status == "fail"
+    assert len(result.detail) < runner.DETAIL_LIMIT + 50
+    assert "100,0" in result.detail  # says how long the full output was
 
 
 def test_cpp_cases_compare_output_exactly_except_final_newline(tmp_path):

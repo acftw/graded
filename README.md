@@ -103,8 +103,10 @@ uv pip install -e ".[dev]"
 
 ## How it works
 
-- **Isolated runs.** Each test runs in its own process with a time limit, so an answer
-  that hangs fails one test instead of freezing the run.
+- **Isolated runs.** Each test runs in its own process with a time limit (5 s) and a
+  memory limit (1 GB), so an answer that hangs or fills memory fails one test instead
+  of freezing the run or the machine. Change them with `GRADED_TIMEOUT` and
+  `GRADED_MEMORY_MB`.
 - **Evidence is checked.** In practice grades, a serious correctness or security issue
   must cite a test, and `graded check` reruns it to confirm it fails on that answer.
 - **No dependencies.** The tool uses only the Python standard library, including the API
