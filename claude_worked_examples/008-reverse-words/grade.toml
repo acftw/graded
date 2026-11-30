@@ -1,0 +1,86 @@
+# Your grade for task 008: Reverse the words in a line
+# Fill in every field, then run:  graded check 008
+
+# Which answer is better overall: "A", "B" or "tie".
+preferred = "A"
+# How much better: "slightly", "clearly" or "much".
+strength = "clearly"
+
+# At least 60 words. Start with the difference that decides it, back it with
+# evidence (one of your tests, or an input and the wrong output), then cover
+# the smaller problems on both sides.
+justification = """
+A is clearly better because it gets the hard part right and slips on one
+character, while B gets the hard part wrong. The prompt is about irregular
+spacing: words "separated by one or more spaces" must come out "separated by
+single spaces, with no leading or trailing spaces". B ends a word at every
+single space, so each extra space becomes an empty word that is joined back in:
+the prompt's own example "  the sky   is blue " prints " blue is   sky the  "
+(prompt_example), and a line of only spaces prints spaces instead of the
+required empty line (only_spaces). B's explanation claims "We join them with a
+single space between words, so there are no leading or trailing spaces", which
+is false whenever the input has extra spaces.
+
+A splits with in >> word, so runs of spaces collapse correctly and it reads only
+the first line, but it prints words[i] << " " for every word, so every non-empty
+output ends with a trailing space: the example prints "blue is sky the "
+(prompt_example). That breaks the explicit "no trailing spaces" rule on every
+input, which is why A fails 10 of 14 cases against B's 4. The count overstates
+it: all 10 of A's failures are the same trailing space, while B's 4 are exactly
+the inputs the prompt is about. On a strict reading A also splits on tabs, which
+the prompt doesn't list as separators.
+
+A's words, order and spacing are otherwise exact and its explanation makes no
+false claims, so A is clearly better. It is not much better, because it still
+breaks an explicit output rule on every line.
+"""
+
+# Score each answer from 1 (bad) to 5 (excellent).
+[scores.A]
+instructions = 3   # followed every requirement in the prompt?
+correctness = 3    # right results, including edge cases?
+efficiency = 5     # meets the time and memory needs?
+code_quality = 4   # readable, idiomatic, no needless complexity?
+explanation = 4    # the written explanation is accurate and clear?
+
+[scores.B]
+instructions = 2
+correctness = 2
+efficiency = 5
+code_quality = 4
+explanation = 2
+
+# One [[issues]] block per problem; copy the block as often as you need.
+# severity:  critical = wrong result on normal input, or a security hole
+#            major    = breaks a stated requirement or a realistic edge case
+#            minor    = style, small inefficiency, unclear or slightly wrong wording
+# category:  correctness, instructions, efficiency, security, explanation, code_quality
+# evidence:  the name of your test that shows the problem
+#            (required for critical and major correctness or security issues)
+[[issues]]
+response = "B"
+severity = "critical"
+category = "correctness"
+summary = '''Every single space ends a word, so extra spaces become empty words that are joined back in: the prompt's example "  the sky   is blue " prints " blue is   sky the  ", and a line of only spaces prints spaces instead of an empty line.'''
+evidence = "prompt_example"
+
+[[issues]]
+response = "A"
+severity = "major"
+category = "correctness"
+summary = '''Prints words[i] << " " for every word, so every non-empty output ends with a trailing space, breaking "no leading or trailing spaces": the prompt's example prints "blue is sky the ".'''
+evidence = "prompt_example"
+
+[[issues]]
+response = "B"
+severity = "major"
+category = "explanation"
+summary = '''False claim: "We join them with a single space between words, so there are no leading or trailing spaces". Empty words from repeated, leading or trailing spaces produce exactly those spaces.'''
+evidence = ""
+
+[[issues]]
+response = "A"
+severity = "minor"
+category = "correctness"
+summary = '''On a strict reading, in >> word also splits on tabs, though the prompt names only spaces as separators: "a<TAB>b c" prints "c b a " instead of "c a<TAB>b".'''
+evidence = "tab_is_part_of_a_word"

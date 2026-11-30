@@ -2,50 +2,31 @@
 # Fill in every field, then run:  graded check 007
 
 # Which answer is better overall: "A", "B" or "tie".
-preferred = "A"
+preferred = ""
 # How much better: "slightly", "clearly" or "much".
-strength = "much"
+strength = ""
 
 # At least 60 words. Start with the difference that decides it, back it with
 # evidence (one of your tests, or an input and the wrong output), then cover
 # the smaller problems on both sides.
 justification = """
-A is much better because B computes the wrong thing whenever values repeat, and
-repeats are exactly what the bolded word "strictly" is about. B's hand-written
-binary search moves right when best[mid] <= x, so it finds the first tail
-greater than x (the upper_bound position), and an equal value extends the
-sequence instead of replacing a tail. The result is the longest non-decreasing
-subsequence: "7 7 7 7 7" prints 5 instead of 1 (all_equal), "1 2 2 3 3 4" prints
-6 instead of 4 (duplicates_strict), and 200,000 values drawn from 0 to 99 print
-2868 instead of 100 (large_few_values). B fails 6 of the 15 cases, yet its
-explanation ends by claiming it "computes the longest strictly increasing
-subsequence as required", which is false. Changing <= to < fixes it.
-
-A uses std::lower_bound, so an equal value replaces a tail and never extends. It
-passes all 15 cases, including both 32-bit extremes and three inputs of 200,000
-numbers. Its explanation is accurate and even names the lower_bound versus
-upper_bound choice as what makes the result strict. Both run in O(n log n) and
-well under a second: about 0.35 s on the largest input on this Mac, with B about
-as fast even without A's sync_with_stdio(false) speed-up.
-
-A has no real problems while B fails the central requirement and makes a false
-claim about it, so A is much better.
+TODO
 """
 
 # Score each answer from 1 (bad) to 5 (excellent).
 [scores.A]
-instructions = 5   # followed every requirement in the prompt?
-correctness = 5    # right results, including edge cases?
-efficiency = 5     # meets the time and memory needs?
-code_quality = 5   # readable, idiomatic, no needless complexity?
-explanation = 5    # the written explanation is accurate and clear?
+instructions = 0   # followed every requirement in the prompt?
+correctness = 0    # right results, including edge cases?
+efficiency = 0     # meets the time and memory needs?
+code_quality = 0   # readable, idiomatic, no needless complexity?
+explanation = 0    # the written explanation is accurate and clear?
 
 [scores.B]
-instructions = 2
-correctness = 2
-efficiency = 5
-code_quality = 4
-explanation = 2
+instructions = 0
+correctness = 0
+efficiency = 0
+code_quality = 0
+explanation = 0
 
 # One [[issues]] block per problem; copy the block as often as you need.
 # severity:  critical = wrong result on normal input, or a security hole
@@ -55,15 +36,8 @@ explanation = 2
 # evidence:  the name of your test that shows the problem
 #            (required for critical and major correctness or security issues)
 [[issues]]
-response = "B"
-severity = "critical"
-category = "correctness"
-summary = '''Computes the longest non-decreasing subsequence, not strictly increasing: the search moves right on best[mid] <= x (upper_bound), so equal values extend. "7 7 7 7 7" prints 5 instead of 1; "1 2 2 3 3 4" prints 6 instead of 4.'''
-evidence = "all_equal"
-
-[[issues]]
-response = "B"
-severity = "major"
-category = "explanation"
-summary = '''False claim that the program "computes the longest strictly increasing subsequence as required"; the <= comparison makes it non-strict, and the explanation never says how equal values are handled.'''
+response = "A"
+severity = ""
+category = ""
+summary = "TODO"
 evidence = ""

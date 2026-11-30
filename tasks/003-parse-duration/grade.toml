@@ -2,53 +2,31 @@
 # Fill in every field, then run:  graded check 003
 
 # Which answer is better overall: "A", "B" or "tie".
-preferred = "A"
+preferred = ""
 # How much better: "slightly", "clearly" or "much".
-strength = "clearly"
+strength = ""
 
 # At least 60 words. Start with the difference that decides it, back it with
 # evidence (one of your tests, or an input and the wrong output), then cover
 # the smaller problems on both sides.
 justification = """
-A is clearly better because it enforces all but one of the prompt's rejection
-rules, while B ignores three of them. B adds up each number and unit as it walks
-the string and never records which units it has already seen, so the prompt's
-own invalid example "30m1h" returns 5400 instead of raising ValueError
-(test_units_out_of_order_rejected), and "1h1h" returns 7200
-(test_repeated_unit_rejected). B also never checks for digits left over after
-the loop, so a number with no unit is silently dropped: "1h30" returns 3600 and
-"5" returns 0 (test_number_without_unit_rejected). That is a realistic typo: a
-user who means 1h30m quietly gets one hour. B's explanation lists only the
-checks it does make, says "the whole string is checked", and never mentions
-order, repetition or a trailing number, although the prompt asked how invalid
-input is rejected.
-
-A's single fullmatch handles order, repetition, spaces, unknown units and
-trailing numbers, but every group in its pattern is optional, so the empty
-string matches and returns 0 (test_empty_string_rejected). That breaks both "at
-least one unit is required" and the prompt's explicit empty-string case. A's
-explanation says the empty string "fails fullmatch and raises ValueError", which
-is false. Both answers accept non-ASCII digits, so "٥s" (Arabic-Indic five)
-returns 5; that is a minor gap in each.
-
-A wins clearly rather than much because it also misses a case the prompt names
-and makes a false claim about exactly that case.
+TODO
 """
 
 # Score each answer from 1 (bad) to 5 (excellent).
 [scores.A]
-instructions = 4   # followed every requirement in the prompt?
-correctness = 4    # right results, including edge cases?
-efficiency = 5     # meets the time and memory needs?
-code_quality = 5   # readable, idiomatic, no needless complexity?
-explanation = 2    # the written explanation is accurate and clear?
+instructions = 0   # followed every requirement in the prompt?
+correctness = 0    # right results, including edge cases?
+efficiency = 0     # meets the time and memory needs?
+code_quality = 0   # readable, idiomatic, no needless complexity?
+explanation = 0    # the written explanation is accurate and clear?
 
 [scores.B]
-instructions = 2
-correctness = 2
-efficiency = 5
-code_quality = 4
-explanation = 2
+instructions = 0
+correctness = 0
+efficiency = 0
+code_quality = 0
+explanation = 0
 
 # One [[issues]] block per problem; copy the block as often as you need.
 # severity:  critical = wrong result on normal input, or a security hole
@@ -58,57 +36,8 @@ explanation = 2
 # evidence:  the name of your test that shows the problem
 #            (required for critical and major correctness or security issues)
 [[issues]]
-response = "B"
-severity = "critical"
-category = "correctness"
-summary = '''Units out of order are accepted: the loop never records which units it has seen, so the prompt's own invalid example "30m1h" returns 5400 instead of raising ValueError.'''
-evidence = "test_units_out_of_order_rejected"
-
-[[issues]]
-response = "B"
-severity = "major"
-category = "correctness"
-summary = '''A number with no unit is silently dropped because nothing checks the leftover digits after the loop: "1h30" returns 3600 and "5" returns 0, where the prompt requires ValueError.'''
-evidence = "test_number_without_unit_rejected"
-
-[[issues]]
-response = "B"
-severity = "major"
-category = "correctness"
-summary = '''Repeated units are accepted, breaking "each at most once": "1h1h" returns 7200 and "1h30m30m" returns 7200.'''
-evidence = "test_repeated_unit_rejected"
-
-[[issues]]
-response = "B"
-severity = "major"
-category = "explanation"
-summary = '''The prompt asks how invalid input is rejected; the explanation covers only the checks the code makes, never mentions order, repetition or a trailing number, and claims "the whole string is checked in a single O(len(text)) pass", implying complete validation.'''
+response = "A"
+severity = ""
+category = ""
+summary = "TODO"
 evidence = ""
-
-[[issues]]
-response = "A"
-severity = "major"
-category = "correctness"
-summary = '''Every group in the pattern is optional, so the empty string fullmatches and returns 0 instead of raising ValueError, breaking "at least one unit is required" and the named empty-string case.'''
-evidence = "test_empty_string_rejected"
-
-[[issues]]
-response = "A"
-severity = "major"
-category = "explanation"
-summary = '''False claim: "Anything that doesn't fit the pattern, including an empty string, fails fullmatch and raises ValueError". The empty string fits the all-optional pattern and returns 0.'''
-evidence = ""
-
-[[issues]]
-response = "A"
-severity = "minor"
-category = "correctness"
-summary = '''\d matches any Unicode decimal digit, so "٥s" (Arabic-Indic five) returns 5; [0-9] would accept only the plain integers the prompt describes.'''
-evidence = "test_non_ascii_digits_rejected"
-
-[[issues]]
-response = "B"
-severity = "minor"
-category = "correctness"
-summary = '''str.isdigit accepts non-ASCII digits, so "٥s" (Arabic-Indic five) returns 5 instead of raising ValueError.'''
-evidence = "test_non_ascii_digits_rejected"

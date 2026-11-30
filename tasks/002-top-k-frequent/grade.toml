@@ -2,53 +2,31 @@
 # Fill in every field, then run:  graded check 002
 
 # Which answer is better overall: "A", "B" or "tie".
-preferred = "A"
+preferred = ""
 # How much better: "slightly", "clearly" or "much".
-strength = "clearly"
+strength = ""
 
 # At least 60 words. Start with the difference that decides it, back it with
 # evidence (one of your tests, or an input and the wrong output), then cover
 # the smaller problems on both sides.
 justification = """
-A is clearly better because it always returns the right answer and B does not.
-B ranks words with heapq.nlargest(k, counts.keys(), key=counts.get), which
-compares counts only. nlargest is stable, so tied words come out in the order
-they first appear in the input, not alphabetically. B fails the prompt's own tie
-case: ["banana", "apple", "banana", "apple"] with k=2 returns ["banana", "apple"]
-instead of ["apple", "banana"] (test_prompt_tie_example). It fails 7 of the 15
-tests, all of them involving ties. B's explanation hides the bug. It says ties
-"come out in a consistent order" without mentioning the alphabetical rule, and
-its own example shows ['the', 'is'] as the result, which is wrong: both words
-appear 3 times, so the prompt requires ['is', 'the']. On the other side, B's heap
-meets the O(n log k) target and its complexity statement is accurate.
-
-A passes all 15 tests, but it sorts all n distinct words before slicing, so it
-runs in O(N + n log n) and misses the O(n log k) target the prompt sets. Its
-explanation then claims the sort costs O(n log k) "because we only keep the top
-k items", which is false: the slice happens after the full sort. Counting
-comparisons confirms this: at n = 100,000 and k = 10 the sort makes about 1.5
-million comparisons, close to n log2 n (1.66 million) and far from n log2 k
-(0.33 million).
-
-Wrong results outweigh a missed performance target, so A wins. It is "clearly"
-rather than "much" better because A also misses a stated requirement and makes a
-false claim about the one thing the prompt asked it to state.
+TODO
 """
 
 # Score each answer from 1 (bad) to 5 (excellent).
 [scores.A]
-instructions = 4   # followed every requirement in the prompt?
-correctness = 5    # right results, including edge cases?
-efficiency = 3     # meets the time and memory needs?
-code_quality = 5   # readable, idiomatic, no needless complexity?
-explanation = 2    # the written explanation is accurate and clear?
+instructions = 0   # followed every requirement in the prompt?
+correctness = 0    # right results, including edge cases?
+efficiency = 0     # meets the time and memory needs?
+code_quality = 0   # readable, idiomatic, no needless complexity?
+explanation = 0    # the written explanation is accurate and clear?
 
 [scores.B]
-instructions = 3
-correctness = 2
-efficiency = 5
-code_quality = 5
-explanation = 2
+instructions = 0
+correctness = 0
+efficiency = 0
+code_quality = 0
+explanation = 0
 
 # One [[issues]] block per problem; copy the block as often as you need.
 # severity:  critical = wrong result on normal input, or a security hole
@@ -58,29 +36,8 @@ explanation = 2
 # evidence:  the name of your test that shows the problem
 #            (required for critical and major correctness or security issues)
 [[issues]]
-response = "B"
-severity = "critical"
-category = "correctness"
-summary = '''Ties are broken by first appearance in the input, not alphabetically: nlargest with key=counts.get compares counts only and keeps equal-count words in input order. ["banana", "apple", "banana", "apple"] with k=2 returns ["banana", "apple"]; expected ["apple", "banana"].'''
-evidence = "test_prompt_tie_example"
-
-[[issues]]
-response = "B"
-severity = "major"
-category = "explanation"
-summary = '''The explanation presents the tie bug as correct. It says nlargest is stable "so ties come out in a consistent order" and never mentions the alphabetical rule, and its own example shows ['the', 'is'] although both words appear 3 times, so the prompt requires ['is', 'the'].'''
-evidence = ""
-
-[[issues]]
 response = "A"
-severity = "major"
-category = "efficiency"
-summary = '''sorted(counts, key=...) sorts all n distinct words before the [:k] slice, so the code is O(N + n log n) and misses the prompt's O(n log k) target. heapq.nsmallest(k, counts, key=lambda w: (-counts[w], w)) would meet it.'''
-evidence = ""
-
-[[issues]]
-response = "A"
-severity = "major"
-category = "explanation"
-summary = '''False complexity claim: "Because we only keep the top k items, the sort costs O(n log k)". The code sorts all n distinct words and slices afterwards, so the sort is O(n log n). At n = 100,000 and k = 10 it makes about 1.5 million comparisons, near n log2 n, not n log2 k.'''
+severity = ""
+category = ""
+summary = "TODO"
 evidence = ""

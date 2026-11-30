@@ -2,52 +2,31 @@
 # Fill in every field, then run:  graded check 004
 
 # Which answer is better overall: "A", "B" or "tie".
-preferred = "B"
+preferred = ""
 # How much better: "slightly", "clearly" or "much".
-strength = "slightly"
+strength = ""
 
 # At least 60 words. Start with the difference that decides it, back it with
 # evidence (one of your tests, or an input and the wrong output), then cover
 # the smaller problems on both sides.
 justification = """
-B is slightly better because it gets every result right, while A breaks the
-prompt's rule that "an update also counts as a use". A's put only assigns
-self.data[key] = value, and assigning to an existing OrderedDict key keeps its
-old position, so an updated key stays marked as old. With capacity 2,
-put(1, 100), put(2, 200), put(1, 111), put(3, 300) evicts key 1, the key just
-written, so get(1) returns -1 while the stale key 2 survives
-(test_update_counts_as_use; the random-operations test fails too). A's
-explanation says put "places the key at the most-recent end", which is false for
-updates. A move_to_end call in put would fix it.
-
-B passes all 14 behaviour tests but breaks the prompt's other explicit
-requirement: both operations "must run in O(1) average time". order.remove(key)
-scans the list and order.pop(0) shifts it, so every get and put is O(n).
-Measured on full caches, a get takes about 22 us with 5,000 keys and 175 us with
-40,000, doubling with size, while A stays at 0.13 us; 300,000 operations on
-100,000 keys run past the 5 s limit (test_large_workload_is_fast). B's
-explanation claims constant time because "dictionary lookups are O(1)", ignoring
-the list operations, which is false.
-
-Each answer breaks one explicit rule and misdescribes it. Wrong evictions
-outrank slowness, so B wins, but only slightly: O(1) is a "must" in this prompt,
-not an "aim for", and B's cost per operation grows in step with the cache size.
+TODO
 """
 
 # Score each answer from 1 (bad) to 5 (excellent).
 [scores.A]
-instructions = 3   # followed every requirement in the prompt?
-correctness = 2    # right results, including edge cases?
-efficiency = 5     # meets the time and memory needs?
-code_quality = 5   # readable, idiomatic, no needless complexity?
-explanation = 2    # the written explanation is accurate and clear?
+instructions = 0   # followed every requirement in the prompt?
+correctness = 0    # right results, including edge cases?
+efficiency = 0     # meets the time and memory needs?
+code_quality = 0   # readable, idiomatic, no needless complexity?
+explanation = 0    # the written explanation is accurate and clear?
 
 [scores.B]
-instructions = 3
-correctness = 5
-efficiency = 3
-code_quality = 4
-explanation = 2
+instructions = 0
+correctness = 0
+efficiency = 0
+code_quality = 0
+explanation = 0
 
 # One [[issues]] block per problem; copy the block as often as you need.
 # severity:  critical = wrong result on normal input, or a security hole
@@ -58,28 +37,7 @@ explanation = 2
 #            (required for critical and major correctness or security issues)
 [[issues]]
 response = "A"
-severity = "critical"
-category = "correctness"
-summary = '''An update does not count as a use: assigning to an existing OrderedDict key keeps its old position. Capacity 2: put(1, 100), put(2, 200), put(1, 111), put(3, 300) evicts key 1, so get(1) returns -1 and stale key 2 survives.'''
-evidence = "test_update_counts_as_use"
-
-[[issues]]
-response = "A"
-severity = "major"
-category = "explanation"
-summary = '''False claim: put "writes the value, which places the key at the most-recent end". That holds only for new keys; an updated key keeps its old place, so the stated front-to-back recency order is wrong after any update.'''
-evidence = ""
-
-[[issues]]
-response = "B"
-severity = "major"
-category = "efficiency"
-summary = '''Breaks "must run in O(1) average time": order.remove(key) and order.pop(0) are O(n), so every get and put is O(n). A get costs about 22 us at 5,000 keys and 175 us at 40,000.'''
-evidence = "test_large_workload_is_fast"
-
-[[issues]]
-response = "B"
-severity = "major"
-category = "explanation"
-summary = '''False complexity claim: "dictionary lookups are O(1), so both get and put run in constant time". The list.remove and list.pop(0) calls in the same operations are O(n).'''
+severity = ""
+category = ""
+summary = "TODO"
 evidence = ""
