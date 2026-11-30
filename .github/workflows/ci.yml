@@ -26,3 +26,5 @@ jobs:
         run: pytest -v
       - name: Verify answer keys
         run: python scripts/verify_keys.py
+      - name: Validate benchmark challenges
+        run: graded bench run

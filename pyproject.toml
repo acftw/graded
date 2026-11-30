@@ -27,5 +27,8 @@ line-length = 120
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP"]
 
+[tool.ruff.lint.per-file-ignores]
+"graded/site.py" = ["E501"]  # the embedded HTML template
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]

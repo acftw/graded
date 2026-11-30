@@ -1,0 +1,5 @@
+title = "Sum the numbers in a mixed list"
+language = "python"
+author = "example"
+entry = "sum_numbers"
+trap = "In Python, True and False are integers, so a plain isinstance(x, int) check counts them as numbers."

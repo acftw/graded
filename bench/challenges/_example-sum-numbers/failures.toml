@@ -1,0 +1,4 @@
+[[failure]]
+answer = "example-model__1"
+requirement = "Booleans are not numbers and must be ignored."
+what = "isinstance(True, int) is True in Python, so booleans pass the filter and True adds 1 to the sum."

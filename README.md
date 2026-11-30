@@ -4,42 +4,53 @@
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)
 ![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)
 
-**Practice for grading AI-written code, the core job of an AI-training programmer.**
+**Coding tasks designed to break AI models, and practice at judging AI-written code.**
 
-Each task is a coding prompt and two answers written the way AI models write them:
-confident, tidy, with an explanation, and with at least one real problem. You test both,
-score them, list the bugs with evidence, choose the better one and justify it in writing.
-Then you compare your grade with a hidden answer key, and run your own ideal answer
-against the hidden tests.
+`graded` has two parts:
+
+1. **A benchmark.** I write coding challenges with requirements that are easy to miss,
+   prove my tests are fair with a reference answer, and run answers from real AI models
+   against them. Every failure is proved by a test and traced to the sentence of the
+   prompt it broke. The tool reports pass rates per model with 95% confidence intervals.
+2. **Grading practice.** Eight tasks, each a prompt with two AI-style answers that hide
+   real problems. I test both, list the bugs with evidence, choose the better one and
+   justify it, then compare with a hidden answer key.
+
+Together they cover the four duties AI-training roles for programmers list: evaluating
+AI-generated code, writing feedback that explains each judgment, writing correct code with
+clear explanations, and designing problems that challenge models.
+
+## The benchmark
 
 ```text
-$ graded run 12          # an example task of your own, not one of the eight below
-Task 012: First index of a value in a sorted list
-  test                   A         B
-  test_prompt_example    pass      pass
-  test_value_missing     ERROR     pass
-  test_duplicates        pass      FAIL
-    A / test_value_missing: IndexError: list index out of range
-    B / test_duplicates: assertion failed
-
-$ graded reveal 12
-Preferred answer:   you B, key B (slightly)  -> agree
-Serious issues:     you found 2 of 3
+$ graded bench run 1         # illustrative output, not a real result
+ok  C001-...: ...
+    ideal answer: passes all 9 tests
+    pass  gpt-5__1
+    FAIL  gemini-2.5-pro__2: test_ties_keep_input_order
+    ...
+$ graded bench table
+  model                passed 7/9 (78%, 95% CI 45-94%), failed 1 challenge(s)
 ```
 
-## Why
+A failure only counts when the benchmark's rules hold:
 
-AI-training roles for programmers list the same four duties:
+| Rule | Why |
+|---|---|
+| My reference answer passes every test | a failing test is achievable, not broken |
+| Every failure quotes the prompt word for word (checked by the tool) | models are judged only on what the prompt actually says |
+| Answers are saved verbatim with model, source, date and settings | anyone can check how each answer was produced |
+| Each model answers each challenge several times in fresh conversations | results are rates, not one lucky or unlucky answer |
 
-1. evaluate AI-generated code for accuracy, performance and clarity;
-2. write feedback that explains each judgment;
-3. write clear, correct code with detailed explanations;
-4. design coding problems that challenge models.
+Answers can be pasted from a chat app or collected through any OpenAI-compatible API
+(OpenRouter by default). See [BENCHMARK.md](BENCHMARK.md) for the workflow and for how to
+design challenges that are fair but hard.
 
-`graded` practises each one: `run` and `check` for the first, the justification for the
-second, `ideal` for the third and `new` for the fourth.
+**Results:** the benchmark is under construction. `graded site` builds the results page
+(model leaderboard, challenge-by-model matrix, a card per challenge) from whatever is in
+`bench/`.
 
-## The tasks
+## Grading practice
 
 | # | Task | Language | Topic |
 |---|---|---|---|
@@ -52,51 +63,56 @@ second, `ideal` for the third and `new` for the fourth.
 | 007 | Longest strictly increasing subsequence | C++ | dynamic programming |
 | 008 | Reverse the words in a line | C++ | strings and I/O |
 
-The table names topics only; finding the problems is the exercise.
+The table names topics only; finding the problems is the exercise. Each answer key is
+verified automatically (every hidden test must fail on exactly the answers the key says)
+and stored base64-encoded so it can't be read by accident.
 
-Every answer key is checked automatically: each hidden test must fail on exactly the
-answers the key says it does (`scripts/verify_keys.py`, run in CI). The keys are stored
-base64-encoded so you can't read them by accident.
+```text
+$ graded run 12          # an example task, not one of the eight above
+  test                   A         B
+  test_prompt_example    pass      pass
+  test_value_missing     ERROR     pass
+  test_duplicates        pass      FAIL
+$ graded reveal 12
+Preferred answer:   you B, key B (slightly)  -> agree
+Serious issues:     you found 2 of 3
+```
+
+[GUIDE.md](GUIDE.md) is the grading routine; [RUBRIC.md](RUBRIC.md) has the scoring rules.
 
 ## Use it
 
-Needs Python 3.11+ and, for the C++ tasks, a C++17 compiler (`xcode-select --install` on a
-Mac).
+Needs Python 3.11+ and, for C++, a C++17 compiler (`xcode-select --install` on a Mac).
 
 ```bash
 git clone https://github.com/acftw/graded.git
 cd graded
 uv venv --python 3.12 && source .venv/bin/activate
 uv pip install -e ".[dev]"
-
-graded list          # all tasks and your progress
-graded start 1       # creates my_tests.py, grade.toml and ideal.md in tasks/001-*/
-graded run 1         # your tests against answer A and answer B
-graded check 1       # is the grade complete, and does your evidence hold?
-graded reveal 1      # compare with the key
-graded ideal 1       # your own answer against all tests
-graded stats         # agreement with the keys so far
 ```
 
-Read [GUIDE.md](GUIDE.md) before the first task, and [RUBRIC.md](RUBRIC.md) for the
-scoring rules.
+| Practice | Benchmark |
+|---|---|
+| `graded list` | `graded bench new "Title"` |
+| `graded start 1` | `graded bench run 1` |
+| `graded run 1` | `graded bench prompt 1 \| pbcopy` |
+| `graded check 1` | `pbpaste \| graded bench paste 1 --model gpt-5 --via chatgpt.com` |
+| `graded reveal 1` | `graded bench collect 1 --model openai/gpt-5 --samples 3` |
+| `graded ideal 1` | `graded bench table` |
+| `graded stats` | `graded site` |
 
 ## How it works
 
-- **Isolated runs.** Each test runs in its own process with a 5-second limit, so an
-  answer that hangs fails that test instead of freezing everything.
-- **Evidence is checked.** A critical or major correctness or security issue must cite one
-  of your tests, and `graded check` reruns it to confirm it really fails on that answer.
-- **Consistency warnings.** If you prefer the answer your own issues weigh against, or the
-  one with the lower scores, `check` asks you to explain why.
-- **First reveal counts.** `stats` records your first comparison with the key, not later
-  ones.
-
-```bash
-pytest                         # tests for the tool itself
-python scripts/verify_keys.py  # SPOILERS: confirms every key against the answers
-```
+- **Isolated runs.** Each test runs in its own process with a time limit, so an answer
+  that hangs fails one test instead of freezing the run.
+- **Evidence is checked.** In practice grades, a serious correctness or security issue
+  must cite a test, and `graded check` reruns it to confirm it fails on that answer.
+- **No dependencies.** The tool uses only the Python standard library, including the API
+  client.
+- **Tested.** `pytest` covers the runner, the grading checks, the fairness rules, the API
+  client (against a local fake server) and the website build. CI runs on Linux and macOS
+  and also validates every challenge in `bench/`.
 
 ## Licence
 
-MIT. Not affiliated with any AI-training company.
+MIT. Not affiliated with any AI company.

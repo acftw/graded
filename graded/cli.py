@@ -18,7 +18,7 @@ import re
 import sys
 import textwrap
 
-from graded import grading, runner
+from graded import bench_cli, grading, runner
 from graded.tasks import all_tasks, find_task, repo_root
 
 MARK = {"pass": "pass", "fail": "FAIL", "error": "ERROR", "timeout": "TIMEOUT", "compile-error": "NO BUILD"}
@@ -309,7 +309,17 @@ def main(argv=None) -> int:
     n = sub.add_parser("new", help="start a task of your own")
     n.add_argument("title")
     n.add_argument("--language", choices=("python", "cpp"), default="python")
+    bench_cli.add_parser(sub)
+    sub.add_parser("site", help="build the results website into site/")
     args = p.parse_args(argv)
+    if args.cmd == "bench":
+        return bench_cli.dispatch(args)
+    if args.cmd == "site":
+        from graded.site import build
+
+        path = build()
+        print(f"Wrote {path}")
+        return 0
     return {
         "list": cmd_list,
         "start": cmd_start,
